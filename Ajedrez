@@ -1,0 +1,194 @@
+import java.util.Scanner;
+
+public class Main {
+    static final int ALTO_TABLERO = 8;
+    static final int ANCHO_TABLERO = 8;
+    static final char PIEZA_REY = 'R';
+    static final char PIEZA_DAMA = 'D';
+    static final char PIEZA_TORRE = 'T';
+    static final char PIEZA_ALFIL = 'A';
+
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        char[][] tablero = new char[ALTO_TABLERO][ANCHO_TABLERO];
+        boolean continuar = true;
+        int filaPieza, colPieza, opcion;
+        do {
+            vaciarTablero(tablero);
+            opcion = recogerOpcionMenuPrincipal(sc);
+            filaPieza = recogerFilaPieza(sc);
+            colPieza = recogerColumnaPieza(sc);
+            switch (opcion){
+                case 1: {
+                    System.out.println("Pieza = Rey Fila = " + filaPieza + " Columna = " + colPieza);
+                    colocarPiezaRey(tablero, filaPieza - 1, colPieza - 1);
+                    break;
+                }
+                case 2: {
+                    System.out.println("Pieza = Dama Fila = " + filaPieza + " Columna = " + colPieza);
+                    colocarPiezaDama(tablero, filaPieza - 1, colPieza - 1);
+                    break;
+                }
+                case 3: {
+                    System.out.println("Pieza = Torre Fila = " + filaPieza + " Columna = " + colPieza);
+                    colocarPiezaTorre(tablero, filaPieza - 1, colPieza - 1);
+                    break;
+                }
+                case 4: {
+                    System.out.println("Pieza = Alfil Fila = " + filaPieza + " Columna = " + colPieza);
+                    colocarPiezaAlfil(tablero, filaPieza - 1, colPieza - 1);
+                    break;
+                }
+            }
+            imprimirTablero(tablero);
+            continuar = recogerContinuar(sc);
+        }while (continuar);
+
+        sc.close();
+    }
+
+    public static void imprimirTablero(char[][] tablero){
+        // dibujamos cabecera tablero
+        System.out.print("  ");
+        for(int i = 1; i <= tablero[0].length; i++){
+            System.out.print(i + " ");
+        }
+        System.out.println();
+        // dibujamos el resto del tablero
+        for(int i = 0; i < tablero.length; i++){
+            System.out.print((i + 1) + " ");
+            for(int j = 0; j < tablero[0].length; j++){
+                System.out.print(tablero[i][j] + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    public static void colocarPiezaRey(char[][] tablero, int fila, int columna){
+        for(int i = Math.max(0, fila - 1); i <= Math.min(ALTO_TABLERO - 1, fila + 1); i++){
+            for(int j = Math.max(0, columna - 1); j <= Math.min(ANCHO_TABLERO - 1, columna + 1); j++){
+                if(i == fila && j == columna) tablero[i][j] = 'R';
+                else  tablero[i][j] = '*';
+            }
+        }
+    }
+
+    public static void colocarPiezaTorre(char[][] tablero, int fila, int columna){
+        for(int i = 0; i < ALTO_TABLERO; i++){
+            if (i != fila) tablero[i][columna] = '*';
+            else tablero[i][columna] = 'T';
+        }
+
+        for(int i = 0; i < ANCHO_TABLERO; i++){
+            if (i != columna) tablero[fila][i] = '*';
+            else tablero[fila][i] = 'T';
+        }
+    }
+
+    public static void colocarPiezaAlfil(char[][] tablero, int fila, int columna){
+        int i = fila - 1;
+        int j = columna - 1;
+        while(i >= 0 && j >= 0){
+            tablero[i][j] = '*';
+            i--;
+            j--;
+        }
+
+        i = fila - 1;
+        j = columna + 1;
+        while(i >= 0 && j < ANCHO_TABLERO){
+            tablero[i][j] = '*';
+            i--;
+            j++;
+        }
+
+        i = fila + 1;
+        j = columna - 1;
+        while(i < ALTO_TABLERO && j >= 0){
+            tablero[i][j] = '*';
+            i++;
+            j--;
+        }
+
+        i = fila + 1;
+        j = columna + 1;
+        while(i < ALTO_TABLERO && j < ANCHO_TABLERO){
+            tablero[i][j] = '*';
+            i++;
+            j++;
+        }
+
+        tablero[fila][columna] = 'A';
+    }
+
+    public static void colocarPiezaDama(char[][] tablero, int fila, int columna){
+        colocarPiezaTorre(tablero, fila, columna);
+        colocarPiezaAlfil(tablero, fila, columna);
+       tablero[fila][columna] = 'D';
+    }
+
+    public static int recogerOpcionMenuPrincipal(Scanner scanner){
+        boolean opcionCorrecta = false;
+        int opcion;
+        do {
+            System.out.println("Pîezas disponibles");
+            System.out.println("==================");
+            System.out.println("1. Rey");
+            System.out.println("2. Dama");
+            System.out.println("3. Torre");
+            System.out.println("4. Alfil");
+            System.out.println();
+            System.out.println("Elige la pieza que quieres colocar (1 - 4): ");
+            opcion = scanner.nextInt();
+            if (opcion >= 1 && opcion <= 4) opcionCorrecta = true;
+            else System.out.println("Opcion fuera de rango, prueba de nuevo. ");
+        }while(!opcionCorrecta);
+
+        return opcion;
+    }
+
+    public static int recogerFilaPieza(Scanner scanner){
+        boolean filaCorrecta = false;
+        int fila;
+        do {
+            System.out.println("Elige la fila donde quieres colocar la pieza (1 - " + ALTO_TABLERO + "): ");
+            fila = scanner.nextInt();
+            if (fila >= 1 && fila <= ALTO_TABLERO) filaCorrecta = true;
+            else System.out.println("Fila en rango incorrecto, prueba de nuevo. ");
+
+        }while(!filaCorrecta);
+
+        return fila;
+    }
+
+    public static int recogerColumnaPieza(Scanner scanner){
+        boolean colCorrecta = false;
+        int columna;
+        do {
+            System.out.println("Elige la columna donde quieres colocar la pieza (1 - " + ANCHO_TABLERO + "): ");
+            columna = scanner.nextInt();
+            if (columna >= 1 && columna <= ANCHO_TABLERO) colCorrecta = true;
+            else System.out.println("Columna en rango incorrecto, prueba de nuevo. ");
+
+        }while(!colCorrecta);
+
+        return columna;
+    }
+
+    public static boolean recogerContinuar(Scanner scanner){
+        char opcion;
+        System.out.println("Pulsa 'S' si deseas continuar: ");
+        opcion = scanner.next().charAt(0);
+        return opcion == 'S' || opcion == 's';
+    }
+
+    public static void vaciarTablero(char[][] tablero){
+        for(int i = 0; i < tablero.length; i++){
+            for(int j = 0; j < tablero[0].length; j++){
+                tablero[i][j] = ' ';
+            }
+        }
+    }
+
+}
